@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Lume FM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe6ec; --panel:#f4f7f9; --panel2:#e8eef3; --ink:#14202b; --muted:#5b6b78;
+    --line:#c3d0da; --accent:#d63a2f; --accent-ink:#fff; --amber:#e8930c; --teal:#0e8a7b;
+    --console:#16242f; --console2:#1e323f; --console-ink:#eef4f7; --console-muted:#9db4c0;
+    --shadow:0 18px 40px rgba(20,40,55,.18); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b141b; --panel:#13212c; --panel2:#0f1b24; --ink:#e9f1f5; --muted:#93a9b6;
+      --line:#263c4a; --accent:#e5483d; --amber:#f5a623; --teal:#2bc4ae;
+      --console:#0a161f; --console2:#12242f; --console-ink:#eef4f7; --console-muted:#8fa9b8;
+      --shadow:0 18px 44px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer; min-height:2.75rem}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:1180px; margin:0 auto; padding:18px 16px 40px}
+
+  /* ---------- topo do estúdio ---------- */
+  .topo{
+    background:linear-gradient(160deg,var(--console2),var(--console) 62%);
+    color:var(--console-ink); border-radius:22px; box-shadow:var(--shadow);
+    padding:20px 22px; display:flex; flex-wrap:wrap; gap:18px; align-items:center;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  .letreiro{
+    font-weight:900; letter-spacing:.14em; font-size:1.05rem; line-height:1;
+    border:2px solid #41586a; color:#7e97a8; border-radius:10px;
+    padding:14px 18px 12px; text-align:center; min-width:132px;
+    transition:all .35s ease; background:rgba(0,0,0,.28);
+  }
+  .letreiro small{display:block; font-family:"IBM Plex Mono",monospace; font-weight:500;
+    letter-spacing:.22em; font-size:.58rem; margin-top:6px; color:inherit; opacity:.85}
+  .letreiro.no-ar{
+    border-color:#ff6b5e; color:#fff; background:var(--accent);
+    box-shadow:0 0 22px rgba(229,72,61,.75),0 0 54px rgba(229,72,61,.35), inset 0 0 14px rgba(255,255,255,.25);
+    animation:pulsa 2.2s ease-in-out infinite;
+  }
+  .letreiro.espera{border-color:var(--amber); color:var(--amber); box-shadow:0 0 16px rgba(245,166,35,.35)}
+  @keyframes pulsa{0%,100%{box-shadow:0 0 18px rgba(229,72,61,.6),0 0 44px rgba(229,72,61,.3)}50%{box-shadow:0 0 28px rgba(229,72,61,.95),0 0 70px rgba(229,72,61,.45)}}
+  @media (prefers-reduced-motion: reduce){.letreiro.no-ar{animation:none}}
+
+  .identidade{flex:1 1 260px; min-width:min(260px,100%)}
+  .identidade label{font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--console-muted); display:block; margin-bottom:2px}
+  #nomeRadio{
+    width:100%; background:transparent; border:0; border-bottom:2px dashed rgba(255,255,255,.25);
+    color:var(--console-ink); font-size:clamp(1.9rem,5.4vw,3rem); font-weight:900; line-height:1.08;
+    padding:2px 0 6px; border-radius:0;
+  }
+  #nomeRadio:focus{outline:none; border-bottom-color:var(--amber)}
+  .identidade p{margin:8px 0 0; color:var(--console-muted); font-size:.92rem; line-height:1.45; max-width:52ch}
+
+  .ligar{
+    display:flex; align-items:center; gap:12px; border-radius:999px; padding:10px 22px 10px 12px;
+    border:2px solid rgba(255,255,255,.28); background:rgba(255,255,255,.06); color:var(--console-ink);
+    font-weight:800; font-size:1.02rem; min-height:56px; transition:all .25s ease;
+  }
+  .ligar .botao-power{
+    width:38px; height:38px; border-radius:50%; display:grid; place-items:center; flex:none;
+    background:#31485a; color:#b9cdd9; transition:all .25s ease;
+  }
+  .ligar[aria-pressed="true"]{background:var(--accent); border-color:#ff8a7d; color:#fff;
+    box-shadow:0 8px 26px rgba(229,72,61,.45)}
+  .ligar[aria-pressed="true"] .botao-power{background:#fff; color:var(--accent)}
+  .ligar:active{transform:scale(.98)}
+
+  /* ---------- grade principal ---------- */
+  .grade{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:18px; margin-top:18px; align-items:start}
+  @media (max-width:880px){.grade{grid-template-columns:1fr}}
+  .painel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .painel-cab{padding:16px 20px 0; display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .painel-cab h2{margin:0; font-size:1.12rem; font-weight:800; letter-spacing:.01em}
+  .painel-cab .nota{font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted); letter-spacing:.06em}
+
+  /* ---------- console ---------- */
+  .console{padding-bottom:20px}
+  .mostrador{margin:16px 20px 0; background:var(--console); border-radius:14px; padding:16px 18px 12px;
+    color:var(--console-ink); border:1px solid rgba(255,255,255,.07); overflow:hidden}
+  .mostrador-topo{display:flex; justify-content:space-between; gap:10px;
+    font-family:"IBM Plex Mono",monospace; font-size:.66rem; letter-spacing:.22em; color:var(--console-muted); text-transform:uppercase}
+  .mostrador-topo .web{color:var(--teal); font-weight:700}
+  .dial{position:relative; height:64px; margin-top:8px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 2px, transparent 2px 10%),
+      linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0));
+    background-size:100% 22px,100% 100%; background-repeat:no-repeat; background-position:0 0,0 0;
+    border-bottom:2px solid rgba(255,255,255,.22);
+  }
+  .dial .marcas{position:absolute; left:0; right:0; top:26px; display:flex; justify-content:space-between;
+    font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--console-muted)}
+  .agulha{position:absolute; top:-2px; bottom:-2px; width:3px; left:8%; border-radius:2px;
+    background:var(--amber); box-shadow:0 0 12px rgba(245,166,35,.9); transition:left .12s linear}
+  .agulha::after{content:""; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+    border:6px solid transparent; border-top:8px solid var(--amber)}
+  #espectro{display:block; width:100%; height:118px; margin-top:14px}
+  .medidores{display:grid; grid-template-columns:1fr auto; gap:16px; align-items:end; margin-top:10px}
+  .vu-rotulo{font-family:"IBM Plex Mono",monospace; font-size:.64rem; letter-spacing:.2em;
+    color:var(--console-muted); text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between}
+  .vu{display:flex; gap:3px; align-items:flex-end; height:26px}
+  .vu i{flex:1; height:100%; border-radius:2px; background:rgba(255,255,255,.13); transition:background .05s linear}
+  .vu i.on{background:var(--teal)}
+  .vu i.on.alto{background:var(--amber)}
+  .vu i.on.pico{background:#ff5142}
+  .relogio{font-family:"IBM Plex Mono",monospace; text-align:right}
+  .relogio .hora{font-size:1.5rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
+  .relogio .data{font-size:.66rem; letter-spacing:.14em; color:var(--console-muted); text-transform:uppercase; margin-top:5px}
+
+  .tocando{padding:18px 20px 0}
+  .tocando .rotulo{font-family:"IBM Plex Mono",monospace; font-size:.66rem; letter-spacing:.24em;
+    text-transform:uppercase; color:var(--accent); font-weight:700}
+  #faixaAtual{font-size:clamp(1.25rem,3.6vw,1.7rem); font-weight:800; line-height:1.2; margin:6px 0 4px;
+    overflow-wrap:anywhere}
+  #faixaInfo{color:var(--muted); font-size:.92rem; margin:0}
+  .progresso{display:flex; align-items:center; gap:12px; margin-top:16px;
+    font-family:"IBM Plex Mono",monospace; font-size:.82rem; font-variant-numeric:tabular-nums; color:var(--muted)}
+  input[type="range"]{-webkit-appearance:none; appearance:none; height:36px; background:transparent; cursor:pointer; flex:1; min-width:0}
+  input[type="range"]::-webkit-slider-runnable-track{height:8px; border-radius:99px;
+    background:linear-gradient(90deg,var(--accent) var(--preenchido,0%),var(--line) var(--preenchido,0%))}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none; width:24px; height:24px; border-radius:50%;
+    background:var(--panel); border:3px solid var(--accent); margin-top:-8px; box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  input[type="range"]::-moz-range-track{height:8px; border-radius:99px; background:var(--line)}
+  input[type="range"]::-moz-range-progress{height:8px; border-radius:99px; background:var(--accent)}
+  input[type="range"]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; background:var(--panel); border:3px solid var(--accent)}
+
+  .transporte{display:flex; align-items:center; justify-content:center; gap:10px; padding:8px 16px 0; flex-wrap:wrap}
+  .transporte button{border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+    border-radius:50%; width:52px; height:52px; display:grid; place-items:center; transition:all .15s ease}
+  .transporte button:hover{border-color:var(--muted)}
+  .transporte button:active{transform:scale(.95)}
+  .transporte .principal{width:76px; height:76px; background:var(--accent); border-color:var(--accent); color:#fff;
+    box-shadow:0 10px 28px rgba(214,58,47,.4)}
+  .transporte button[aria-pressed="true"]{background:var(--console); color:var(--amber); border-color:var(--console)}
+  .transporte .com-rotulo{position:relative}
+  .transporte .selo{position:absolute; top:-4px; right:-4px; background:var(--amber); color:#1c1405;
+    font-size:.62rem; font-weight:800; border-radius:99px; padding:2px 6px; font-family:"IBM Plex Mono",monospace}
+
+  .mesa{display:grid; grid-template-columns:1fr; gap:4px; padding:14px 20px 0}
+  .volume{display:flex; align-items:center; gap:12px; color:var(--muted)}
+  .volume .pct{font-family:"IBM Plex Mono",monospace; font-size:.82rem; width:44px; text-align:right; font-variant-numeric:tabular-nums}
+  .vinheta{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+    border-top:1px solid var(--line); margin-top:10px; padding-top:16px}
+  .vinheta-texto{min-width:min(300px,100%); flex:1}
+  .vinheta-texto strong{display:block; font-size:.98rem}
+  .vinheta-texto span{color:var(--muted); font-size:.88rem; line-height:1.45; display:block; margin-top:2px}
+  .vinheta-acoes{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .interruptor{display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:44px;
+    font-weight:600; font-size:.92rem; padding:4px 2px}
+  .interruptor input{position:absolute; opacity:0; width:1px; height:1px}
+  .interruptor .trilho{width:52px; height:30px; border-radius:99px; background:var(--line); position:relative; flex:none; transition:background .2s}
+  .interruptor .trilho::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px;
+    border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); transition:left .2s}
+  .interruptor input:checked + .trilho{background:var(--teal)}
+  .interruptor input:checked + .trilho::after{left:25px}
+  .interruptor input:focus-visible + .trilho{outline:3px solid var(--amber); outline-offset:2px}
+  .btn{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:12px;
+    padding:10px 18px; font-weight:700; display:inline-flex; align-items:center; gap:8px; min-height:48px}
+  .btn:hover{border-color:var(--muted)}
+  .btn.destaque{background:var(--console); color:var(--console-ink); border-color:var(--console)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+
+  /* ---------- programação ---------- */
+  .programacao{padding-bottom:18px}
+  .soltar{margin:16px 20px 0; border:2px dashed var(--line); border-radius:14px; padding:22px 18px;
+    text-align:center; transition:all .2s ease; background:var(--panel2)}
+  .soltar.arrastando{border-color:var(--teal); background:rgba(14,138,123,.1); transform:scale(1.01)}
+  .soltar svg{color:var(--teal)}
+  .soltar p{margin:10px 0 4px; font-weight:700; font-size:1.02rem}
+  .soltar small{color:var(--muted); line-height:1.5; display:block; margin-bottom:14px}
+  .fila-acoes{display:flex; gap:10px; flex-wrap:wrap; padding:16px 20px 0}
+  .fila-acoes .btn{flex:1; justify-content:center}
+  #resumoFila{padding:12px 20px 0; color:var(--muted); font-size:.9rem; margin:0}
+  ol.fila{list-style:none; margin:10px 12px 0; padding:0; max-height:520px; overflow:auto}
+  ol.fila li{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px}
+  ol.fila li + li{border-top:1px solid var(--line)}
+  ol.fila li.atual{background:var(--console); color:var(--console-ink)}
+  ol.fila li.atual .meta{color:var(--console-muted)}
+  ol.fila li.atual .mini{color:var(--console-muted)}
+  .num{font-family:"IBM Plex Mono",monospace; font-size:.8rem; width:30px; text-align:center; flex:none; color:var(--muted)}
+  li.atual .num{color:var(--amber); font-weight:700}
+  .eq{display:none; gap:2.5px; align-items:flex-end; height:16px; width:30px; justify-content:center; flex:none}
+  .eq i{width:4px; background:var(--amber); border-radius:2px; height:30%}
+  li.atual.tocando-agora .eq{display:flex}
+  li.atual.tocando-agora .num{display:none}
+  li.atual.tocando-agora .eq i{animation:eq .7s ease-in-out infinite alternate}
+  .eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}.eq i:nth-child(4){animation-delay:.1s}
+  @keyframes eq{from{height:22%}to{height:100%}}
+  @media (prefers-reduced-motion: reduce){li.atual.tocando-agora .eq i{animation:none; height:60%}}
+  .faixa-nome{flex:1; min-width:0; text-align:left; background:none; border:0; color:inherit;
+    padding:6px 2px; min-height:44px; border-radius:8px}
+  .faixa-nome strong{display:block; font-size:.96rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .faixa-nome .meta{display:block; font-size:.78rem; color:var(--muted); margin-top:2px;
+    font-family:"IBM Plex Mono",monospace}
+  .mini{background:none; border:0; color:var(--muted); width:40px; height:44px; border-radius:10px;
+    display:grid; place-items:center; flex:none; padding:0}
+  .mini:hover{color:var(--ink); background:rgba(127,150,165,.16)}
+  li.atual .mini:hover{color:#fff}
+  .vazia{margin:14px 20px 4px; padding:18px; border-radius:12px; background:var(--panel2);
+    color:var(--muted); line-height:1.55; font-size:.94rem}
+  .vazia strong{color:var(--ink)}
+
+  /* ---------- YouTube ---------- */
+  .youtube{margin-top:18px; padding-bottom:20px}
+  .yt-form{display:flex; gap:10px; padding:16px 20px 0; flex-wrap:wrap; align-items:stretch}
+  .yt-form label{flex:1 1 100%; font-weight:800; font-size:1.02rem}
+  #ytLink{flex:1 1 280px; min-width:0; min-height:58px; font-size:1.05rem; padding:12px 16px;
+    border:2px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--ink)}
+  #ytLink::placeholder{color:var(--muted)}
+  #btnYtTocar{background:var(--accent); border:2px solid var(--accent); color:#fff; font-weight:800;
+    font-size:1.05rem; border-radius:12px; padding:12px 30px; min-height:58px;
+    display:inline-flex; align-items:center; gap:9px}
+  #btnYtTocar:active{transform:scale(.98)}
+  .yt-aviso{padding:10px 20px 0; margin:0; color:var(--muted); line-height:1.55; font-size:.94rem; max-width:80ch}
+  .yt-palco{padding:18px 20px 0; display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:18px; align-items:start}
+  @media (max-width:880px){.yt-palco{grid-template-columns:1fr}}
+  .yt-janela{aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden;
+    border:1px solid var(--line); box-shadow:var(--shadow)}
+  .yt-janela iframe,#ytPlayer{width:100%; height:100%; display:block; border:0}
+  .yt-lado h3{margin:2px 0 6px; font-size:1.15rem; line-height:1.35; overflow-wrap:anywhere}
+  .yt-lado p{margin:0 0 14px; color:var(--muted); line-height:1.55; font-size:.95rem}
+  .yt-controles{display:flex; gap:10px; flex-wrap:wrap}
+  .yt-controles .btn{flex:1 1 120px; justify-content:center; min-height:56px; font-size:1rem}
+  .yt-controles .btn.principal-yt{background:var(--accent); border-color:var(--accent); color:#fff}
+  .yt-erro{margin:16px 20px 0; padding:16px 18px; border-radius:12px; line-height:1.55;
+    background:rgba(232,147,12,.14); border:1px solid var(--amber); color:var(--ink)}
+  .yt-erro p{margin:0 0 12px}
+  .yt-erro a.btn{text-decoration:none}
+  .meus-links{padding:20px 20px 0}
+  .meus-links h3{margin:0 0 4px; font-size:1.02rem}
+  .meus-links .vazio-links{color:var(--muted); margin:6px 0 0; line-height:1.5; font-size:.94rem}
+  ul.links{list-style:none; margin:8px 0 0; padding:0}
+  ul.links li{display:flex; align-items:center; gap:8px; padding:6px 0}
+  ul.links li + li{border-top:1px solid var(--line)}
+  .link-tocar{flex:1; min-width:0; text-align:left; background:var(--panel2); color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; padding:10px 14px; min-height:56px;
+    display:flex; align-items:center; gap:12px}
+  .link-tocar:hover{border-color:var(--muted)}
+  .link-tocar .playzinho{color:var(--accent); flex:none; display:grid; place-items:center}
+  .link-tocar .link-texto{min-width:0}
+  .link-tocar strong{display:block; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .link-tocar small{display:block; color:var(--muted); font-family:"IBM Plex Mono",monospace;
+    font-size:.72rem; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .link-remover{background:none; border:0; color:var(--muted); width:48px; height:56px;
+    border-radius:10px; display:grid; place-items:center; flex:none; padding:0}
+  .link-remover:hover{color:var(--ink); background:rgba(127,150,165,.16)}
+
+  /* ---------- aviso honesto ---------- */
+  .aviso{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; box-shadow:var(--shadow); display:grid; grid-template-columns:auto 1fr; gap:16px}
+  .aviso .icone{width:46px; height:46px; border-radius:50%; background:rgba(232,147,12,.16);
+    color:var(--amber); display:grid; place-items:center; flex:none}
+  .aviso h2{margin:2px 0 8px; font-size:1.05rem}
+  .aviso p{margin:0 0 8px; line-height:1.6; color:var(--muted); font-size:.95rem; max-width:78ch}
+  .aviso p:last-child{margin-bottom:0}
+  .aviso strong{color:var(--ink)}
+  @media (max-width:560px){
+    .wrap{padding:12px 10px 32px}
+    .topo{padding:18px 16px}
+    .letreiro{order:2}
+    .ligar{order:3; width:100%; justify-content:center}
+    .aviso{grid-template-columns:1fr}
+    .medidores{grid-template-columns:1fr}
+    .relogio{text-align:left}
+  }
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="topo">
+    <div class="identidade">
+      <label for="nomeRadio">Nome da rádio (toque para mudar)</label>
+      <input id="nomeRadio" type="text" value="Lume FM" maxlength="40" autocomplete="off"
+             aria-label="Nome da rádio">
+      <p>Em homenagem à Lume. Seu estúdio de rádio pela internet. Coloque suas músicas, ligue a rádio e ouça a programação na ordem que você montar.</p>
+    </div>
+    <div class="letreiro" id="letreiro" role="status" aria-live="polite">
+      <span id="letreiroTexto">FORA DO AR</span>
+      <small id="letreiroSub">LUME FM</small>
+    </div>
+    <button class="ligar" id="btnLigar" aria-pressed="false">
+      <span class="botao-power" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg>
+      </span>
+      <span id="btnLigarTexto">Ligar a rádio</span>
+    </button>
+  </header>
+
+  <div class="grade">
+    <!-- ============ CONSOLE ============ -->
+    <section class="painel console" aria-label="Console da rádio">
+      <div class="painel-cab">
+        <h2>Console</h2>
+        <span class="nota">ESPECTRO E NÍVEL REAIS DO ÁUDIO</span>
+      </div>
+
+      <div class="mostrador">
+        <div class="mostrador-topo">
+          <span id="mostradorNome">LUME FM</span>
+          <span class="web">● INTERNET</span>
+        </div>
+        <div class="dial" aria-hidden="true">
+          <div class="agulha" id="agulha"></div>
+          <div class="marcas"><span>INÍCIO</span><span>PROGRAMAÇÃO</span><span>FIM</span></div>
+        </div>
+        <canvas id="espectro" aria-hidden="true"></canvas>
+        <div class="medidores">
+          <div>
+            <div class="vu-rotulo"><span>Nível do áudio</span><span id="vuDb">— dB</span></div>
+            <div class="vu" id="vu" aria-hidden="true"></div>
+          </div>
+          <div class="relogio">
+            <div class="hora" id="hora">--:--</div>
+            <div class="data" id="dataHoje"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tocando">
+        <span class="rotulo" id="rotuloTocando">Nada tocando</span>
+        <p id="faixaAtual">Adicione suas músicas para começar</p>
+        <p id="faixaInfo">A programação toca na ordem da fila, aqui neste aparelho.</p>
+        <div class="progresso">
+          <span id="tempoAtual">0:00</span>
+          <input type="range" id="progresso" min="0" max="1000" value="0" step="1"
+                 aria-label="Posição da faixa">
+          <span id="tempoTotal">0:00</span>
+        </div>
+      </div>
+
+      <div class="transporte" role="group" aria-label="Controles de reprodução">
+        <button id="btnEmbaralhar" aria-pressed="false" aria-label="Embaralhar a programação" title="Embaralhar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <button id="btnAnterior" aria-label="Faixa anterior" title="Anterior">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
+        </button>
+        <button class="principal" id="btnPlay" aria-label="Tocar" title="Tocar / pausar">
+          <svg id="iconePlay" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="iconePause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+        </button>
+        <button id="btnProxima" aria-label="Próxima faixa" title="Próxima">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
+        </button>
+        <button id="btnRepetir" class="com-rotulo" aria-pressed="false" aria-label="Repetir: desligado" title="Repetir">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          <span class="selo" id="seloRepetir" style="display:none">1</span>
+        </button>
+      </div>
+
+      <div class="mesa">
+        <div class="volume">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+          <input type="range" id="volume" min="0" max="100" value="85" step="1" aria-label="Volume">
+          <span class="pct" id="volumePct">85%</span>
+        </div>
+
+        <div class="vinheta">
+          <div class="vinheta-texto">
+            <strong>Vinheta falada</strong>
+            <span id="vinhetaExemplo">A voz do aparelho anuncia: “Você está na Lume FM”.</span>
+          </div>
+          <div class="vinheta-acoes">
+            <label class="interruptor">
+              <input type="checkbox" id="vinhetaEntre">
+              <span class="trilho" aria-hidden="true"></span>
+              Entre as faixas
+            </label>
+            <button class="btn" id="btnVinheta">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+              Ouvir vinheta
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAMAÇÃO ============ -->
+    <section class="painel programacao" aria-label="Programação">
+      <div class="painel-cab">
+        <h2>Programação</h2>
+        <span class="nota" id="notaFila">FILA VAZIA</span>
+      </div>
+
+      <div class="soltar" id="soltar">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <p>Arraste suas músicas para cá</p>
+        <small>MP3, WAV, OGG ou M4A, várias de uma vez.<br>Os arquivos ficam neste aparelho, nada é enviado.</small>
+        <button class="btn destaque" id="btnAdicionar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Adicionar músicas
+        </button>
+        <input type="file" id="arquivos" class="sr" multiple
+               accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus"
+               aria-label="Escolher arquivos de música">
+      </div>
+
+      <p id="resumoFila" hidden></p>
+      <div class="vazia" id="filaVazia">
+        <strong>Como funciona:</strong> adicione as músicas, aperte
+        <strong>Ligar a rádio</strong> e a programação começa na ordem da fila.
+        Toque numa faixa da lista para pular direto para ela.
+      </div>
+      <ol class="fila" id="fila" aria-label="Fila de faixas"></ol>
+
+      <div class="fila-acoes" id="filaAcoes" hidden>
+        <button class="btn" id="btnAdicionarMais">Adicionar mais</button>
+        <button class="btn" id="btnLimpar">Limpar a fila</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ YOUTUBE ============ -->
+  <section class="painel youtube" aria-label="Tocar do YouTube">
+    <div class="painel-cab">
+      <h2>Tocar do YouTube</h2>
+      <span class="nota">MÚSICA OU SEQUÊNCIA (PLAYLIST)</span>
+    </div>
+
+    <form class="yt-form" id="ytForm">
+      <label for="ytLink">Colar link do YouTube</label>
+      <input id="ytLink" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="Cole aqui o link da música ou da sequência">
+      <button type="submit" id="btnYtTocar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Tocar
+      </button>
+    </form>
+    <p class="yt-aviso">O vídeo toca pelo YouTube, <strong>com imagem</strong>, na janelinha abaixo,
+    porque o YouTube não libera só o áudio. Ao tocar aqui, a fila de músicas pausa, e o contrário
+    também vale: nunca dois sons ao mesmo tempo.</p>
+
+    <div class="yt-erro" id="ytErro" hidden role="alert">
+      <p id="ytErroTexto"></p>
+      <a class="btn destaque" id="ytErroAbrir" href="#" target="_blank" rel="noopener noreferrer">
+        Abrir no YouTube
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
+    </div>
+
+    <div class="yt-palco" id="ytPalco" hidden>
+      <div class="yt-janela"><div id="ytPlayer"></div></div>
+      <div class="yt-lado">
+        <h3 id="ytTitulo">YouTube</h3>
+        <p id="ytStatus">Carregando o vídeo…</p>
+        <div class="yt-controles">
+          <button class="btn" id="ytBtnAnterior" aria-label="Vídeo anterior da sequência">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
+            Anterior
+          </button>
+          <button class="btn principal-yt" id="ytBtnPlay" aria-label="Pausar o YouTube">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>
+            <span id="ytBtnPlayTexto">Pausar</span>
+          </button>
+          <button class="btn" id="ytBtnProxima" aria-label="Próximo vídeo da sequência">
+            Próxima
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
+          </button>
+          <button class="btn" id="ytBtnParar">Parar o YouTube</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="meus-links">
+      <h3>Meus links</h3>
+      <p class="vazio-links" id="linksVazio">Os links que você tocar ficam guardados aqui, neste
+      navegador, para tocar de novo com um toque.</p>
+      <ul class="links" id="listaLinks" aria-label="Links do YouTube guardados"></ul>
+    </div>
+  </section>
+
+  <section class="aviso" aria-label="Como esta rádio funciona">
+    <div class="icone" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>
+    </div>
+    <div>
+      <h2>Para ficar claro</h2>
+      <p>Esta é uma <strong>rádio pela internet</strong>, não uma FM pelo ar. A programação que você monta
+      <strong>toca neste aparelho</strong>, com as músicas que você adicionar aqui. Nada é enviado para servidor
+      nenhum, e quem abrir esta página em outro aparelho vai montar a fila com as músicas dele.</p>
+      <p>Transmitir para ouvintes distantes, com um link público que qualquer pessoa abre e escuta a sua
+      programação ao mesmo tempo, é uma <strong>etapa seguinte</strong>, a decidir. Quando quiser, a gente
+      monta essa parte.</p>
+    </div>
+  </section>
+</main>
+
+<audio id="player" preload="metadata"></audio>
+<p class="sr" role="status" aria-live="polite" id="anuncio"></p>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var player = $("player");
+  var tracks = [];            // {id,url,nome,tamanho,duracao}
+  var atual = -1;
+  var ligada = false;
+  var embaralhar = false;
+  var repetir = 0;            // 0 desligado, 1 fila toda, 2 faixa atual
+  var volumeBase = 0.85;
+  var proximoId = 1;
+  var falandoVinheta = false;
+  /* fonte ativa: "local" (fila de arquivos) ou "youtube" — nunca as duas */
+  var fonteAtiva = "local";
+  var ytPlayer = null, ytApiCarregando = false, ytPendente = null;
+  var ytTocando = false, ytEhPlaylist = false, ytLinkAtual = "", ytFracao = 0, ytDuracao = 0;
+  function estaTocando(){
+    return fonteAtiva === "youtube" ? ytTocando : !player.paused;
+  }
+
+  /* ---------- relógio do estúdio ---------- */
+  function relogio(){
+    var agora = new Date();
+    $("hora").textContent = agora.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    $("dataHoje").textContent = agora.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
+  }
+  relogio(); setInterval(relogio, 15000);
+
+  /* ---------- nome da rádio ---------- */
+  function nomeRadio(){
+    var n = $("nomeRadio").value.trim();
+    return n || "Lume FM";
+  }
+  $("nomeRadio").addEventListener("input", function(){
+    $("mostradorNome").textContent = nomeRadio().toUpperCase();
+    $("vinhetaExemplo").textContent = "A voz do aparelho anuncia: \u201CVocê está na " + nomeRadio() + "\u201D.";
+    document.title = nomeRadio();
+    atualizarLetreiro();
+  });
+
+  /* ---------- letreiro ---------- */
+  function atualizarLetreiro(){
+    var letreiro = $("letreiro"), texto = $("letreiroTexto"), sub = $("letreiroSub");
+    letreiro.classList.remove("no-ar","espera");
+    if (!ligada){ texto.textContent = "FORA DO AR"; sub.textContent = nomeRadio().toUpperCase(); }
+    else if (estaTocando()){ texto.textContent = "NO AR"; sub.textContent = nomeRadio().toUpperCase(); letreiro.classList.add("no-ar"); }
+    else { texto.textContent = "EM ESPERA"; sub.textContent = nomeRadio().toUpperCase(); letreiro.classList.add("espera"); }
+    $("btnLigar").setAttribute("aria-pressed", ligada ? "true" : "false");
+    $("btnLigarTexto").textContent = ligada ? "Desligar a rádio" : "Ligar a rádio";
+    var tocando = ligada && estaTocando();
+    $("iconePlay").style.display = tocando ? "none" : "";
+    $("iconePause").style.display = tocando ? "" : "none";
+    $("btnPlay").setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
+    $("rotuloTocando").textContent = !ligada ? "Rádio desligada"
+      : (estaTocando() ? "Tocando agora"
+        : ((fonteAtiva === "youtube" || atual >= 0) ? "Pausado" : "Pronta para tocar"));
+    var ytTexto = $("ytBtnPlayTexto");
+    if (ytTexto){
+      ytTexto.textContent = ytTocando ? "Pausar" : "Tocar";
+      $("ytBtnPlay").setAttribute("aria-label", ytTocando ? "Pausar o YouTube" : "Tocar o YouTube");
+    }
+    document.querySelectorAll("#fila li").forEach(function(li, i){
+      li.classList.toggle("tocando-agora", i === atual && tocando);
+    });
+  }
+
+  /* ---------- áudio: espectro e nível reais ---------- */
+  var ctxAudio = null, analisador = null, dadosFreq = null, dadosTempo = null;
+  function garantirAnalisador(){
+    if (ctxAudio) { if (ctxAudio.state === "suspended") ctxAudio.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try{
+      ctxAudio = new AC();
+      var fonte = ctxAudio.createMediaElementSource(player);
+      analisador = ctxAudio.createAnalyser();
+      analisador.fftSize = 512;
+      analisador.smoothingTimeConstant = 0.78;
+      fonte.connect(analisador);
+      analisador.connect(ctxAudio.destination);
+      dadosFreq = new Uint8Array(analisador.frequencyBinCount);
+      dadosTempo = new Uint8Array(analisador.fftSize);
+    }catch(e){ ctxAudio = null; analisador = null; }
+  }
+
+  var vu = $("vu"), segmentos = [];
+  for (var s = 0; s < 28; s++){
+    var seg = document.createElement("i");
+    if (s >= 24) seg.className = "pico"; else if (s >= 19) seg.className = "alto";
+    vu.appendChild(seg); segmentos.push(seg);
+  }
+  var canvas = $("espectro"), pincel = canvas.getContext("2d");
+  var nivelSuave = 0;
+  function desenhar(){
+    requestAnimationFrame(desenhar);
+    var dpr = window.devicePixelRatio || 1;
+    var largura = canvas.clientWidth, altura = canvas.clientHeight;
+    if (canvas.width !== largura * dpr){ canvas.width = largura * dpr; canvas.height = altura * dpr; }
+    pincel.setTransform(dpr,0,0,dpr,0,0);
+    pincel.clearRect(0,0,largura,altura);
+
+    var nivel = 0;
+    var barras = 56, larguraBarra = largura / barras;
+    if (analisador && !player.paused){
+      analisador.getByteFrequencyData(dadosFreq);
+      analisador.getByteTimeDomainData(dadosTempo);
+      var soma = 0;
+      for (var i = 0; i < dadosTempo.length; i++){
+        var v = (dadosTempo[i] - 128) / 128; soma += v * v;
+      }
+      nivel = Math.min(1, Math.sqrt(soma / dadosTempo.length) * 2.6);
+      for (var b = 0; b < barras; b++){
+        var indice = Math.floor(Math.pow(b / barras, 1.55) * dadosFreq.length * 0.72);
+        var valor = dadosFreq[indice] / 255;
+        var h = Math.max(2, valor * (altura - 8));
+        var grad = pincel.createLinearGradient(0, altura, 0, altura - h);
+        grad.addColorStop(0, "#0e8a7b"); grad.addColorStop(0.65, "#2bc4ae"); grad.addColorStop(1, "#f5a623");
+        pincel.fillStyle = grad;
+        var x = b * larguraBarra + 1.5;
+        pincel.beginPath();
+        if (pincel.roundRect) pincel.roundRect(x, altura - h, larguraBarra - 3, h, 2);
+        else pincel.rect(x, altura - h, larguraBarra - 3, h);
+        pincel.fill();
+      }
+    } else {
+      pincel.fillStyle = "rgba(255,255,255,.22)";
+      for (var b2 = 0; b2 < barras; b2++){
+        pincel.fillRect(b2 * larguraBarra + 1.5, altura - 3, larguraBarra - 3, 3);
+      }
+    }
+    nivelSuave += (nivel - nivelSuave) * (nivel > nivelSuave ? 0.55 : 0.12);
+    var acesos = Math.round(nivelSuave * segmentos.length);
+    segmentos.forEach(function(seg, i){ seg.classList.toggle("on", i < acesos); });
+    $("vuDb").textContent = nivelSuave > 0.01
+      ? (20 * Math.log10(nivelSuave)).toFixed(0) + " dB" : "— dB";
+    var progressoFila = fonteAtiva === "youtube" ? ytFracao
+      : (tracks.length && atual >= 0
+        ? (atual + (player.duration ? player.currentTime / player.duration : 0)) / tracks.length : 0);
+    var posicao = 4 + progressoFila * 92 + nivelSuave * 1.6;
+    $("agulha").style.left = Math.min(97, posicao) + "%";
+  }
+  requestAnimationFrame(desenhar);
+
+  /* ---------- formatação ---------- */
+  function tempo(seg){
+    if (!isFinite(seg) || seg < 0) return "0:00";
+    seg = Math.floor(seg);
+    var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
+    return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+  }
+  function tamanho(bytes){
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+  }
+  function nomeLimpo(nomeArquivo){
+    return nomeArquivo.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || nomeArquivo;
+  }
+  function anunciar(msg){ $("anuncio").textContent = msg; }
+
+  /* ---------- fila ---------- */
+  function desenharFila(){
+    var fila = $("fila");
+    fila.innerHTML = "";
+    tracks.forEach(function(faixa, i){
+      var li = document.createElement("li");
+      if (i === atual) li.className = "atual";
+
+      var num = document.createElement("span");
+      num.className = "num"; num.textContent = i + 1;
+      var eq = document.createElement("span");
+      eq.className = "eq"; eq.setAttribute("aria-hidden","true");
+      eq.innerHTML = "<i></i><i></i><i></i><i></i>";
+
+      var botao = document.createElement("button");
+      botao.className = "faixa-nome";
+      botao.setAttribute("aria-label", "Tocar " + faixa.nome);
+      var forte = document.createElement("strong"); forte.textContent = faixa.nome;
+      var meta = document.createElement("span"); meta.className = "meta";
+      meta.textContent = (faixa.duracao ? tempo(faixa.duracao) + "  ·  " : "") + tamanho(faixa.tamanho);
+      botao.appendChild(forte); botao.appendChild(meta);
+      botao.addEventListener("click", function(){
+        if (!ligada) ligar(false);
+        tocarFaixa(i);
+      });
+
+      function mini(rotulo, svg, acao){
+        var b = document.createElement("button");
+        b.className = "mini"; b.setAttribute("aria-label", rotulo); b.title = rotulo;
+        b.innerHTML = svg;
+        b.addEventListener("click", acao);
+        return b;
+      }
+      var subir = mini("Mover " + faixa.nome + " para cima",
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+        function(){ mover(i, -1); });
+      var descer = mini("Mover " + faixa.nome + " para baixo",
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+        function(){ mover(i, 1); });
+      var remover = mini("Remover " + faixa.nome + " da fila",
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        function(){ removerFaixa(i); });
+
+      li.appendChild(num); li.appendChild(eq); li.appendChild(botao);
+      li.appendChild(subir); li.appendChild(descer); li.appendChild(remover);
+      fila.appendChild(li);
+    });
+
+    var tem = tracks.length > 0;
+    $("filaVazia").hidden = tem;
+    $("filaAcoes").hidden = !tem;
+    $("notaFila").textContent = tem
+      ? tracks.length + (tracks.length === 1 ? " FAIXA" : " FAIXAS") : "FILA VAZIA";
+    var resumo = $("resumoFila");
+    if (tem){
+      var total = tracks.reduce(function(soma, f){ return soma + (f.duracao || 0); }, 0);
+      resumo.hidden = false;
+      resumo.textContent = tracks.length + (tracks.length === 1 ? " faixa na programação" : " faixas na programação")
+        + (total ? " · " + tempo(total) + " de música" : "")
+        + (embaralhar ? " · ordem embaralhada" : " · na ordem da fila");
+    } else resumo.hidden = true;
+    atualizarLetreiro();
+  }
+
+  function mover(i, direcao){
+    var destino = i + direcao;
+    if (destino < 0 || destino >= tracks.length) return;
+    var tmp = tracks[i]; tracks[i] = tracks[destino]; tracks[destino] = tmp;
+    if (atual === i) atual = destino; else if (atual === destino) atual = i;
+    desenharFila();
+  }
+
+  function removerFaixa(i){
+    var eraAtual = i === atual;
+    URL.revokeObjectURL(tracks[i].url);
+    tracks.splice(i, 1);
+    if (i < atual) atual--;
+    if (eraAtual){
+      player.pause(); player.removeAttribute("src"); player.load();
+      atual = -1;
+      mostrarFaixa();
+    }
+    desenharFila();
+  }
+
+  function mostrarFaixa(){
+    if (fonteAtiva === "youtube") return; /* o mostrador está com o YouTube */
+    if (atual >= 0 && tracks[atual]){
+      $("faixaAtual").textContent = tracks[atual].nome;
+      $("faixaInfo").textContent = "Faixa " + (atual + 1) + " de " + tracks.length
+        + (tracks[atual].duracao ? " · " + tempo(tracks[atual].duracao) : "");
+    } else {
+      $("faixaAtual").textContent = tracks.length
+        ? "Programação pronta" : "Adicione suas músicas para começar";
+      $("faixaInfo").textContent = tracks.length
+        ? "Aperte o play ou ligue a rádio para começar."
+        : "A programação toca na ordem da fila, aqui neste aparelho.";
+    }
+    if ("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: atual >= 0 && tracks[atual] ? tracks[atual].nome : nomeRadio(),
+          artist: nomeRadio(), album: "Rádio pela internet"
+        });
+      }catch(e){}
+    }
+  }
+
+  /* ---------- adicionar arquivos ---------- */
+  function adicionarArquivos(lista){
+    var arquivos = Array.prototype.slice.call(lista).filter(function(f){
+      return /^audio\//.test(f.type) || /\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(f.name);
+    });
+    if (!arquivos.length){
+      anunciar("Nenhum arquivo de música reconhecido.");
+      $("faixaInfo").textContent = "Não reconheci esses arquivos. Use MP3, WAV, OGG ou M4A.";
+      return;
+    }
+    var primeiraNova = tracks.length;
+    arquivos.forEach(function(arquivo){
+      var faixa = {
+        id: proximoId++, url: URL.createObjectURL(arquivo),
+        nome: nomeLimpo(arquivo.name), tamanho: arquivo.size, duracao: 0
+      };
+      tracks.push(faixa);
+      var sonda = new Audio();
+      sonda.preload = "metadata";
+      sonda.src = faixa.url;
+      sonda.addEventListener("loadedmetadata", function(){
+        faixa.duracao = sonda.duration;
+        desenharFila(); mostrarFaixa();
+      });
+    });
+    desenharFila(); mostrarFaixa();
+    anunciar(arquivos.length + (arquivos.length === 1 ? " música adicionada." : " músicas adicionadas."));
+    if (ligada && fonteAtiva === "local" && player.paused && atual < 0) tocarFaixa(primeiraNova);
+  }
+  $("btnAdicionar").addEventListener("click", function(){ $("arquivos").click(); });
+  $("btnAdicionarMais").addEventListener("click", function(){ $("arquivos").click(); });
+  $("arquivos").addEventListener("change", function(){
+    adicionarArquivos(this.files); this.value = "";
+  });
+  var soltar = $("soltar");
+  ["dragenter","dragover"].forEach(function(ev){
+    soltar.addEventListener(ev, function(e){ e.preventDefault(); soltar.classList.add("arrastando"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    soltar.addEventListener(ev, function(e){ e.preventDefault(); soltar.classList.remove("arrastando"); });
+  });
+  soltar.addEventListener("drop", function(e){
+    if (e.dataTransfer) adicionarArquivos(e.dataTransfer.files);
+  });
+  document.addEventListener("dragover", function(e){ e.preventDefault(); });
+  document.addEventListener("drop", function(e){ e.preventDefault(); });
+
+  $("btnLimpar").addEventListener("click", function(){
+    player.pause(); player.removeAttribute("src"); player.load();
+    tracks.forEach(function(f){ URL.revokeObjectURL(f.url); });
+    tracks = []; atual = -1;
+    desenharFila(); mostrarFaixa(); atualizarLetreiro();
+    anunciar("Fila limpa.");
+  });
+
+  /* ---------- reprodução ---------- */
+  function tocarFaixa(i){
+    if (i < 0 || i >= tracks.length) return;
+    fonteAtiva = "local";
+    if (ytPlayer && ytTocando){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+    ytTocando = false;
+    atual = i;
+    garantirAnalisador();
+    player.src = tracks[i].url;
+    player.volume = volumeBase;
+    var promessa = player.play();
+    if (promessa) promessa.catch(function(){
+      $("faixaInfo").textContent = "Não consegui tocar esta faixa neste aparelho. Tente a próxima.";
+    });
+    desenharFila(); mostrarFaixa();
+  }
+  function indiceSeguinte(automatico){
+    if (!tracks.length) return -1;
+    if (embaralhar && tracks.length > 1){
+      var sorteio;
+      do { sorteio = Math.floor(Math.random() * tracks.length); } while (sorteio === atual);
+      return sorteio;
+    }
+    if (atual + 1 < tracks.length) return atual + 1;
+    if (automatico && repetir !== 1) return -1;
+    return 0;
+  }
+  function avancar(automatico){
+    var proxima = indiceSeguinte(automatico);
+    if (proxima < 0){
+      player.pause(); player.currentTime = 0;
+      $("faixaInfo").textContent = "Fim da programação. Aperte o play para ouvir de novo.";
+      atualizarLetreiro();
+      return;
+    }
+    if (automatico && $("vinhetaEntre").checked){
+      falarVinheta(function(){ if (ligada) tocarFaixa(proxima); });
+    } else tocarFaixa(proxima);
+  }
+
+  player.addEventListener("ended", function(){
+    if (!ligada) return;
+    if (repetir === 2){ player.currentTime = 0; player.play(); return; }
+    avancar(true);
+  });
+  player.addEventListener("play", atualizarLetreiro);
+  player.addEventListener("pause", atualizarLetreiro);
+  player.addEventListener("loadedmetadata", function(){
+    $("tempoTotal").textContent = tempo(player.duration);
+    if (atual >= 0 && tracks[atual] && !tracks[atual].duracao){
+      tracks[atual].duracao = player.duration; desenharFila();
+    }
+    mostrarFaixa();
+  });
+  player.addEventListener("timeupdate", function(){
+    $("tempoAtual").textContent = tempo(player.currentTime);
+    if (player.duration){
+      var pct = player.currentTime / player.duration;
+      var barra = $("progresso");
+      if (document.activeElement !== barra) barra.value = Math.round(pct * 1000);
+      barra.style.setProperty("--preenchido", (pct * 100) + "%");
+    }
+  });
+  player.addEventListener("error", function(){
+    if (atual >= 0) $("faixaInfo").textContent = "Esta faixa não tocou neste aparelho. Pule para a próxima.";
+  });
+
+  $("progresso").addEventListener("input", function(){
+    this.style.setProperty("--preenchido", (this.value / 10) + "%");
+    var dur = fonteAtiva === "youtube" ? ytDuracao : player.duration;
+    if (dur) $("tempoAtual").textContent = tempo(this.value / 1000 * dur);
+  });
+  $("progresso").addEventListener("change", function(){
+    if (fonteAtiva === "youtube"){
+      if (ytPlayer && ytDuracao){ try{ ytPlayer.seekTo(this.value / 1000 * ytDuracao, true); }catch(e){} }
+    } else if (player.duration) player.currentTime = this.value / 1000 * player.duration;
+  });
+
+  /* ---------- ligar / desligar ---------- */
+  function ligar(comVinheta){
+    ligada = true;
+    garantirAnalisador();
+    atualizarLetreiro();
+    anunciar(nomeRadio() + " ligada.");
+    var comecar = function(){
+      if (!ligada) return;
+      if (fonteAtiva === "youtube"){
+        if (ytPlayer && !ytTocando){ try{ ytPlayer.playVideo(); }catch(e){} }
+        else if (!ytPlayer && ytPendente) carregarYouTube(ytPendente);
+        return;
+      }
+      if (tracks.length && player.paused){
+        if (atual >= 0 && player.src) player.play();
+        else tocarFaixa(atual >= 0 ? atual : 0);
+      } else if (!tracks.length){
+        $("faixaInfo").textContent = "Rádio ligada. Adicione suas músicas para a programação começar.";
+      }
+    };
+    if (comVinheta && $("vinhetaEntre").checked) falarVinheta(comecar);
+    else comecar();
+  }
+  function desligar(){
+    ligada = false;
+    player.pause();
+    if (ytPlayer && ytTocando){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+    ytTocando = false;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    falandoVinheta = false;
+    player.volume = volumeBase;
+    atualizarLetreiro();
+    anunciar(nomeRadio() + " desligada.");
+  }
+  $("btnLigar").addEventListener("click", function(){
+    if (ligada) desligar(); else ligar(true);
+  });
+
+  $("btnPlay").addEventListener("click", function(){
+    if (!ligada){ ligar(fonteAtiva !== "youtube"); return; }
+    if (fonteAtiva === "youtube"){ alternarYouTube(); return; }
+    if (!tracks.length){
+      $("faixaInfo").textContent = "Adicione suas músicas primeiro, na área de programação.";
+      $("arquivos").click();
+      return;
+    }
+    garantirAnalisador();
+    if (player.paused){
+      if (atual >= 0 && player.src) player.play();
+      else tocarFaixa(atual >= 0 ? atual : 0);
+    } else player.pause();
+  });
+  $("btnProxima").addEventListener("click", function(){
+    if (fonteAtiva === "youtube"){
+      if (!ligada) ligar(false);
+      if (ytPlayer){ try{ ytPlayer.nextVideo(); }catch(e){} }
+      return;
+    }
+    if (!tracks.length) return;
+    if (!ligada) ligar(false);
+    avancar(false);
+  });
+  $("btnAnterior").addEventListener("click", function(){
+    if (fonteAtiva === "youtube"){
+      if (!ligada) ligar(false);
+      if (ytPlayer){ try{ ytPlayer.previousVideo(); }catch(e){} }
+      return;
+    }
+    if (!tracks.length) return;
+    if (!ligada) ligar(false);
+    if (player.currentTime > 4){ player.currentTime = 0; player.play(); return; }
+    tocarFaixa(atual > 0 ? atual - 1 : tracks.length - 1);
+  });
+  $("btnEmbaralhar").addEventListener("click", function(){
+    embaralhar = !embaralhar;
+    this.setAttribute("aria-pressed", embaralhar ? "true" : "false");
+    anunciar(embaralhar ? "Programação embaralhada." : "Programação na ordem da fila.");
+    desenharFila();
+  });
+  $("btnRepetir").addEventListener("click", function(){
+    repetir = (repetir + 1) % 3;
+    this.setAttribute("aria-pressed", repetir ? "true" : "false");
+    this.setAttribute("aria-label", "Repetir: " +
+      (repetir === 0 ? "desligado" : repetir === 1 ? "a fila toda" : "a faixa atual"));
+    $("seloRepetir").style.display = repetir === 2 ? "" : "none";
+    anunciar(repetir === 0 ? "Repetir desligado."
+      : repetir === 1 ? "Repetindo a fila toda." : "Repetindo a faixa atual.");
+  });
+
+  /* ---------- volume ---------- */
+  function pintarVolume(){
+    var v = $("volume");
+    v.style.setProperty("--preenchido", v.value + "%");
+    $("volumePct").textContent = v.value + "%";
+  }
+  $("volume").addEventListener("input", function(){
+    volumeBase = this.value / 100;
+    if (!falandoVinheta) player.volume = volumeBase;
+    if (ytPlayer){ try{ ytPlayer.setVolume(Math.round(volumeBase * 100)); }catch(e){} }
+    pintarVolume();
+  });
+  pintarVolume();
+
+  /* ---------- vinheta falada ---------- */
+  function falarVinheta(aoTerminar){
+    if (!("speechSynthesis" in window)){
+      $("faixaInfo").textContent = "Este aparelho não tem síntese de voz para a vinheta.";
+      if (aoTerminar) aoTerminar();
+      return;
+    }
+    speechSynthesis.cancel();
+    var texto = "Você está na " + nomeRadio() + ".";
+    var fala = new SpeechSynthesisUtterance(texto);
+    fala.lang = "pt-BR"; fala.rate = 0.96;
+    var vozes = speechSynthesis.getVoices();
+    var vozPt = vozes.filter(function(v){ return /^pt/i.test(v.lang); })[0];
+    if (vozPt) fala.voice = vozPt;
+    falandoVinheta = true;
+    player.volume = volumeBase * 0.18;
+    if (ytPlayer){ try{ ytPlayer.setVolume(Math.round(volumeBase * 18)); }catch(e){} }
+    var terminou = false;
+    function fim(){
+      if (terminou) return; terminou = true;
+      falandoVinheta = false;
+      player.volume = volumeBase;
+      if (ytPlayer){ try{ ytPlayer.setVolume(Math.round(volumeBase * 100)); }catch(e){} }
+      if (aoTerminar) aoTerminar();
+    }
+    fala.onend = fim; fala.onerror = fim;
+    setTimeout(fim, 3500 + texto.length * 90);
+    speechSynthesis.speak(fala);
+  }
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();
+  $("btnVinheta").addEventListener("click", function(){ falarVinheta(null); });
+
+  /* ---------- YouTube (player oficial incorporado) ---------- */
+  var CHAVE_LINKS = "minha-radio-links-youtube";
+  function lerLinks(){
+    try{
+      var bruto = localStorage.getItem(CHAVE_LINKS);
+      var lista = bruto ? JSON.parse(bruto) : [];
+      return Array.isArray(lista) ? lista.filter(function(l){ return l && l.url; }) : [];
+    }catch(e){ return []; }
+  }
+  function gravarLinks(lista){
+    try{ localStorage.setItem(CHAVE_LINKS, JSON.stringify(lista.slice(0, 12))); }catch(e){}
+  }
+  function guardarLink(url, ehPlaylist){
+    var lista = lerLinks().filter(function(l){ return l.url !== url; });
+    var anterior = lerLinks().filter(function(l){ return l.url === url; })[0];
+    lista.unshift({ url: url, playlist: !!ehPlaylist,
+      titulo: anterior ? anterior.titulo : "" });
+    gravarLinks(lista);
+    desenharMeusLinks();
+  }
+  function desenharMeusLinks(){
+    var lista = lerLinks();
+    var ul = $("listaLinks");
+    ul.innerHTML = "";
+    $("linksVazio").hidden = lista.length > 0;
+    lista.forEach(function(link){
+      var li = document.createElement("li");
+      var tocar = document.createElement("button");
+      tocar.className = "link-tocar";
+      tocar.setAttribute("aria-label", "Tocar " + (link.titulo || link.url));
+      var playzinho = document.createElement("span");
+      playzinho.className = "playzinho"; playzinho.setAttribute("aria-hidden", "true");
+      playzinho.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+      var texto = document.createElement("span"); texto.className = "link-texto";
+      var forte = document.createElement("strong");
+      forte.textContent = link.titulo || (link.playlist ? "Sequência do YouTube" : "Vídeo do YouTube");
+      var pequeno = document.createElement("small"); pequeno.textContent = link.url;
+      texto.appendChild(forte); texto.appendChild(pequeno);
+      tocar.appendChild(playzinho); tocar.appendChild(texto);
+      tocar.addEventListener("click", function(){
+        $("ytLink").value = link.url;
+        tocarLinkYouTube(link.url);
+      });
+      var remover = document.createElement("button");
+      remover.className = "link-remover";
+      remover.setAttribute("aria-label", "Remover este link dos Meus links");
+      remover.title = "Remover";
+      remover.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      remover.addEventListener("click", function(){
+        gravarLinks(lerLinks().filter(function(l){ return l.url !== link.url; }));
+        desenharMeusLinks();
+        anunciar("Link removido dos Meus links.");
+      });
+      li.appendChild(tocar); li.appendChild(remover);
+      ul.appendChild(li);
+    });
+  }
+
+  function interpretarLink(bruto){
+    var texto = (bruto || "").trim();
+    if (!texto) return null;
+    if (/^[\w-]{11}$/.test(texto)) return { videoId: texto, playlistId: "" };
+    var comProtocolo = /^[a-z][a-z0-9+.-]*:\/\//i.test(texto) ? texto : "https://" + texto;
+    var url;
+    try{ url = new URL(comProtocolo); }catch(e){ return null; }
+    var host = url.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    if (host !== "youtube.com" && host !== "music.youtube.com" &&
+        host !== "youtube-nocookie.com" && host !== "youtu.be") return null;
+    var videoId = url.searchParams.get("v") || "";
+    var playlistId = url.searchParams.get("list") || "";
+    var partes = url.pathname.split("/").filter(Boolean);
+    if (host === "youtu.be" && partes[0]) videoId = partes[0];
+    if ((partes[0] === "shorts" || partes[0] === "live" || partes[0] === "embed") && partes[1])
+      videoId = partes[1];
+    if (!/^[\w-]{6,20}$/.test(videoId)) videoId = "";
+    if (!/^[\w-]{10,80}$/.test(playlistId)) playlistId = "";
+    if (!videoId && !playlistId) return null;
+    return { videoId: videoId, playlistId: playlistId };
+  }
+
+  function mostrarErroYouTube(mensagem, url){
+    $("ytErroTexto").textContent = mensagem;
+    var abrir = $("ytErroAbrir");
+    if (url){ abrir.href = url; abrir.hidden = false; } else abrir.hidden = true;
+    $("ytErro").hidden = false;
+  }
+  function esconderErroYouTube(){ $("ytErro").hidden = true; }
+
+  function tocarLinkYouTube(bruto){
+    var interpretado = interpretarLink(bruto);
+    if (!interpretado){
+      mostrarErroYouTube("Esse link não parece ser do YouTube. Cole o link de uma música " +
+        "ou de uma sequência, do jeito que ele aparece no YouTube, e toque em Tocar.", "");
+      anunciar("Link do YouTube não reconhecido.");
+      return;
+    }
+    var url = bruto.trim();
+    esconderErroYouTube();
+    /* para a fila local: nunca dois sons ao mesmo tempo */
+    player.pause();
+    fonteAtiva = "youtube";
+    ytEhPlaylist = !!interpretado.playlistId;
+    ytLinkAtual = url;
+    ytFracao = 0; ytDuracao = 0;
+    ligada = true;
+    guardarLink(url, ytEhPlaylist);
+    $("ytPalco").hidden = false;
+    $("ytTitulo").textContent = ytEhPlaylist ? "Sequência do YouTube" : "Vídeo do YouTube";
+    $("ytStatus").textContent = "Carregando pelo YouTube…";
+    $("faixaAtual").textContent = $("ytTitulo").textContent;
+    $("faixaInfo").textContent = ytEhPlaylist
+      ? "Sequência tocando pelo YouTube, com imagem na janelinha."
+      : "Tocando pelo YouTube, com imagem na janelinha.";
+    $("tempoAtual").textContent = "0:00";
+    $("tempoTotal").textContent = "0:00";
+    $("ytBtnAnterior").disabled = !ytEhPlaylist;
+    $("ytBtnProxima").disabled = !ytEhPlaylist;
+    atualizarLetreiro();
+    anunciar("Tocando do YouTube.");
+    carregarYouTube(interpretado);
+    $("ytPalco").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function carregarYouTube(interpretado){
+    ytPendente = interpretado;
+    if (ytPlayer){
+      try{
+        if (interpretado.playlistId){
+          ytPlayer.loadPlaylist({ listType: "playlist", list: interpretado.playlistId, index: 0 });
+          if (interpretado.videoId) procurarVideoNaSequencia(interpretado.videoId, 12);
+        } else ytPlayer.loadVideoById(interpretado.videoId);
+        ytPlayer.setVolume(Math.round(volumeBase * 100));
+      }catch(e){}
+      return;
+    }
+    if (window.YT && window.YT.Player){ criarPlayerYouTube(); return; }
+    if (ytApiCarregando) return;
+    ytApiCarregando = true;
+    window.onYouTubeIframeAPIReady = function(){
+      ytApiCarregando = false;
+      criarPlayerYouTube();
+    };
+    var script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = function(){
+      ytApiCarregando = false;
+      mostrarErroYouTube("Não consegui carregar o player do YouTube agora. " +
+        "Confira a internet e tente de novo, ou abra direto no YouTube.", ytLinkAtual);
+      $("ytStatus").textContent = "O player do YouTube não carregou.";
+    };
+    document.head.appendChild(script);
+    setTimeout(function(){
+      if (!ytPlayer && fonteAtiva === "youtube")
+        $("ytStatus").textContent = "Ainda carregando o YouTube… se demorar, confira a internet.";
+    }, 12000);
+  }
+
+  function criarPlayerYouTube(){
+    if (ytPlayer || !ytPendente) return;
+    var variaveis = { rel: 0, playsinline: 1, autoplay: 1 };
+    var config = {
+      width: "100%", height: "100%",
+      playerVars: variaveis,
+      events: {
+        onReady: function(evento){
+          try{
+            evento.target.setVolume(Math.round(volumeBase * 100));
+            evento.target.playVideo();
+          }catch(e){}
+          $("ytStatus").textContent = "Se não começar sozinho, toque no play do vídeo.";
+        },
+        onStateChange: function(evento){
+          if (evento.data === 1){ /* tocando */
+            ytTocando = true; ligada = true;
+            esconderErroYouTube();
+            atualizarTituloYouTube();
+          } else if (evento.data === 2){ /* pausado */
+            ytTocando = false;
+            $("ytStatus").textContent = "Pausado. Toque em Tocar para continuar.";
+          } else if (evento.data === 0){ /* terminou */
+            ytTocando = false;
+            if (!ytEhPlaylist){
+              $("ytStatus").textContent = "Vídeo terminado. Cole outro link ou toque de novo.";
+              $("faixaInfo").textContent = "Fim do vídeo do YouTube.";
+            }
+          } else if (evento.data === 3){ /* carregando */
+            $("ytStatus").textContent = "Carregando pelo YouTube…";
+          }
+          atualizarLetreiro();
+        },
+        onError: function(evento){
+          ytTocando = false;
+          var codigo = evento.data;
+          var mensagem;
+          if (codigo === 101 || codigo === 150)
+            mensagem = "Este vídeo não permite tocar fora do YouTube: quem publicou bloqueou " +
+              "a incorporação. Abra direto no YouTube pelo botão abaixo.";
+          else if (codigo === 100)
+            mensagem = "Este vídeo não foi encontrado ou está privado no YouTube. " +
+              "Confira o link, ou abra direto no YouTube pelo botão abaixo.";
+          else
+            mensagem = "O YouTube não conseguiu tocar este link aqui. " +
+              "Tente de novo, ou abra direto no YouTube pelo botão abaixo.";
+          mostrarErroYouTube(mensagem, ytLinkAtual);
+          $("ytStatus").textContent = "Não tocou aqui. Veja o aviso acima.";
+          atualizarLetreiro();
+        }
+      }
+    };
+    if (ytPendente.playlistId){
+      variaveis.listType = "playlist";
+      variaveis.list = ytPendente.playlistId;
+    }
+    if (ytPendente.videoId) config.videoId = ytPendente.videoId;
+    try{ ytPlayer = new window.YT.Player("ytPlayer", config); }
+    catch(e){
+      mostrarErroYouTube("Não consegui abrir o player do YouTube aqui. " +
+        "Abra direto no YouTube pelo botão abaixo.", ytLinkAtual);
+    }
+  }
+
+  /* link de sequência colado a partir de um vídeo: começa naquele vídeo */
+  function procurarVideoNaSequencia(videoId, tentativas){
+    if (!ytPlayer || tentativas <= 0 || fonteAtiva !== "youtube") return;
+    try{
+      var sequencia = ytPlayer.getPlaylist();
+      if (sequencia && sequencia.length){
+        var indice = sequencia.indexOf(videoId);
+        if (indice > 0){ ytPlayer.playVideoAt(indice); return; }
+        if (indice === 0) return;
+      }
+    }catch(e){}
+    setTimeout(function(){ procurarVideoNaSequencia(videoId, tentativas - 1); }, 600);
+  }
+
+  function atualizarTituloYouTube(){
+    if (!ytPlayer) return;
+    try{
+      var dados = ytPlayer.getVideoData();
+      var titulo = dados && dados.title ? dados.title : "";
+      if (titulo){
+        $("ytTitulo").textContent = titulo;
+        $("faixaAtual").textContent = titulo;
+        var lista = lerLinks();
+        var mudou = false;
+        lista.forEach(function(l){
+          if (l.url === ytLinkAtual && (!l.titulo || !ytEhPlaylist)){
+            var novo = ytEhPlaylist ? "Sequência: " + titulo : titulo;
+            if (l.titulo !== novo){ l.titulo = novo; mudou = true; }
+          }
+        });
+        if (mudou){ gravarLinks(lista); desenharMeusLinks(); }
+      }
+      if (ytEhPlaylist){
+        var sequencia = ytPlayer.getPlaylist();
+        var posicao = ytPlayer.getPlaylistIndex();
+        $("ytStatus").textContent = sequencia && sequencia.length
+          ? "Sequência do YouTube: vídeo " + (posicao + 1) + " de " + sequencia.length + "."
+          : "Sequência do YouTube tocando.";
+        $("faixaInfo").textContent = sequencia && sequencia.length
+          ? "Sequência do YouTube · vídeo " + (posicao + 1) + " de " + sequencia.length
+          : "Sequência tocando pelo YouTube, com imagem na janelinha.";
+      } else {
+        $("ytStatus").textContent = "Tocando pelo YouTube.";
+        $("faixaInfo").textContent = "Tocando pelo YouTube, com imagem na janelinha.";
+      }
+      if ("mediaSession" in navigator && titulo){
+        try{
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: titulo, artist: nomeRadio(), album: "YouTube"
+          });
+        }catch(e){}
+      }
+    }catch(e){}
+  }
+
+  function alternarYouTube(){
+    if (!ytPlayer){
+      if (ytPendente) carregarYouTube(ytPendente);
+      return;
+    }
+    try{
+      if (ytTocando) ytPlayer.pauseVideo();
+      else { ligada = true; ytPlayer.playVideo(); }
+    }catch(e){}
+  }
+
+  $("ytForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    tocarLinkYouTube($("ytLink").value);
+  });
+  $("ytBtnPlay").addEventListener("click", function(){
+    if (!ligada && !ytTocando) ligada = true;
+    alternarYouTube();
+    atualizarLetreiro();
+  });
+  $("ytBtnProxima").addEventListener("click", function(){
+    if (ytPlayer){ ligada = true; try{ ytPlayer.nextVideo(); }catch(e){} }
+  });
+  $("ytBtnAnterior").addEventListener("click", function(){
+    if (ytPlayer){ ligada = true; try{ ytPlayer.previousVideo(); }catch(e){} }
+  });
+  $("ytBtnParar").addEventListener("click", function(){
+    if (ytPlayer){ try{ ytPlayer.stopVideo(); }catch(e){} }
+    ytTocando = false; ytFracao = 0; ytDuracao = 0;
+    fonteAtiva = "local";
+    $("ytPalco").hidden = true;
+    esconderErroYouTube();
+    mostrarFaixa();
+    $("tempoAtual").textContent = "0:00";
+    $("tempoTotal").textContent = tempo(player.duration || 0);
+    atualizarLetreiro();
+    anunciar("YouTube parado. A fila de músicas pode tocar de novo.");
+  });
+
+  /* progresso do YouTube na barra do console */
+  setInterval(function(){
+    if (fonteAtiva !== "youtube" || !ytPlayer) return;
+    try{
+      var dur = ytPlayer.getDuration();
+      var pos = ytPlayer.getCurrentTime();
+      if (dur > 0){
+        ytDuracao = dur;
+        ytFracao = Math.min(1, pos / dur);
+        $("tempoAtual").textContent = tempo(pos);
+        $("tempoTotal").textContent = tempo(dur);
+        var barra = $("progresso");
+        if (document.activeElement !== barra) barra.value = Math.round(ytFracao * 1000);
+        barra.style.setProperty("--preenchido", (ytFracao * 100) + "%");
+      }
+      if (ytTocando) atualizarTituloYouTube();
+    }catch(e){}
+  }, 700);
+
+  desenharMeusLinks();
+
+  /* ---------- controles do aparelho (tela bloqueada) ---------- */
+  if ("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.setActionHandler("play", function(){
+        if (!ligada) ligar(false);
+        else if (fonteAtiva === "youtube") alternarYouTube();
+        else player.play();
+      });
+      navigator.mediaSession.setActionHandler("pause", function(){
+        if (fonteAtiva === "youtube" && ytPlayer){ try{ ytPlayer.pauseVideo(); }catch(e){} }
+        else player.pause();
+      });
+      navigator.mediaSession.setActionHandler("nexttrack", function(){ $("btnProxima").click(); });
+      navigator.mediaSession.setActionHandler("previoustrack", function(){ $("btnAnterior").click(); });
+    }catch(e){}
+  }
+
+  desenharFila(); mostrarFaixa(); atualizarLetreiro();
+})();
+</script>
+</body>
+</html>
